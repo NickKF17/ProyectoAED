@@ -61,7 +61,7 @@ public final class TaskList {
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }
-            if (command.equals(QUIT)) {
+            if (command == null || command.equals(QUIT)) { // null = se acabó la entrada
                 break;
             }
             try {
