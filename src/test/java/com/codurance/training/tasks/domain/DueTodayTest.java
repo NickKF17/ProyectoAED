@@ -15,7 +15,7 @@ public final class DueTodayTest {
 
     @Before
     public void createProjects() {
-        projects = new Projects();
+        projects = new Projects(new SettableClock("2026-12-04"));
         projects.addProject(new ProjectName("work"));
         projects.addTask(new ProjectName("work"), new Description("due today"));
         projects.addTask(new ProjectName("work"), new Description("due tomorrow"));

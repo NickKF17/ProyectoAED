@@ -12,7 +12,7 @@ public final class ProjectsTest {
 
     @Before
     public void createProjects() {
-        projects = new Projects();
+        projects = new Projects(new SettableClock("2026-12-04"));
         projects.addProject(new ProjectName("work"));
     }
 

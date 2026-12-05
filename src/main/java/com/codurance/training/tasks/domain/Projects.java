@@ -1,5 +1,6 @@
 package com.codurance.training.tasks.domain;
 
+import java.time.Clock;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -7,7 +8,12 @@ import java.util.Optional;
 /** Colección de todos los proyectos. Es la puerta de entrada al dominio. */
 public final class Projects {
     private final Map<ProjectName, Project> projects = new LinkedHashMap<>();
+    private final Clock clock; // para saber en qué día se crea cada tarea
     private long lastId = 0;
+
+    public Projects(Clock clock) {
+        this.clock = clock;
+    }
 
     // ---- Comandos ----
 
@@ -18,7 +24,7 @@ public final class Projects {
     /** Añade una tarea con el siguiente id numérico libre. */
     public void addTask(ProjectName projectName, Description description) {
         Project project = findProject(projectName);
-        project.add(new Task(nextId(), description));
+        project.add(new Task(nextId(), description, Day.today(clock)));
     }
 
     /** Añade una tarea con un id elegido por el usuario (no puede estar repetido). */
@@ -27,7 +33,7 @@ public final class Projects {
         if (search(id).isPresent()) {
             throw new DuplicateTaskIdException(id);
         }
-        project.add(new Task(id, description));
+        project.add(new Task(id, description, Day.today(clock)));
     }
 
     public void check(TaskId id) {

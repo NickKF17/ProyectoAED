@@ -8,12 +8,14 @@ public final class Task {
 
     private final TaskId id;
     private final Description description;
+    private final Day createdOn;
     private Status status = Status.PENDING;
     private Optional<Day> deadline = Optional.empty();
 
-    public Task(TaskId id, Description description) {
+    public Task(TaskId id, Description description, Day createdOn) {
         this.id = id;
         this.description = description;
+        this.createdOn = createdOn;
     }
 
     // ---- Comandos (cambian la tarea y no devuelven nada) ----
@@ -46,6 +48,14 @@ public final class Task {
             return Optional.of(this);
         }
         return Optional.empty();
+    }
+
+    public Day createdOn() {
+        return createdOn;
+    }
+
+    public Optional<Day> deadline() {
+        return deadline;
     }
 
     public TaskRecord toRecord() {

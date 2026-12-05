@@ -48,7 +48,9 @@ public final class ApplicationTest {
     public void helpShowsTheAvailableCommands() {
         assertEquals(lines(
                 "Commands:",
-                "  show",
+                "  view by project",
+                "  view by date",
+                "  view by deadline",
                 "  add project <project name>",
                 "  add task <project name> <task description>",
                 "  add task <project name> --id <task ID> <task description>",
@@ -66,7 +68,7 @@ public final class ApplicationTest {
     }
 
     @Test
-    public void showListsTasksGroupedByProject() {
+    public void viewByProjectListsTasksGroupedByProject() {
         assertEquals(lines(
                 "secrets",
                 "    [ ] 1: Eat more donuts.",
@@ -80,7 +82,7 @@ public final class ApplicationTest {
                 "add task secrets Destroy all humans.",
                 "add project training",
                 "add task training Four Elements of Simple Design",
-                "show"));
+                "view by project"));
     }
 
     @Test
@@ -98,9 +100,9 @@ public final class ApplicationTest {
                 "add task secrets Eat more donuts.",
                 "add task secrets Destroy all humans.",
                 "check 1",
-                "show",
+                "view by project",
                 "uncheck 1",
-                "show"));
+                "view by project"));
     }
 
     @Test
@@ -177,7 +179,7 @@ public final class ApplicationTest {
                 "add task secrets --id donuts Eat more donuts.",
                 "add task secrets Destroy all humans.",
                 "check donuts",
-                "show"));
+                "view by project"));
     }
 
     @Test
@@ -206,7 +208,7 @@ public final class ApplicationTest {
                 "add project secrets",
                 "add task secrets --id 1 Custom one",
                 "add task secrets Automatic",
-                "show"));
+                "view by project"));
     }
 
     @Test
@@ -226,7 +228,7 @@ public final class ApplicationTest {
                 "add task secrets Eat more donuts.",
                 "add task secrets Destroy all humans.",
                 "delete 1",
-                "show"));
+                "view by project"));
     }
 
     @Test
@@ -235,7 +237,7 @@ public final class ApplicationTest {
                 "add project secrets",
                 "add task secrets --id donuts Eat more donuts.",
                 "delete donuts",
-                "show"));
+                "view by project"));
     }
 
     @Test
@@ -255,5 +257,59 @@ public final class ApplicationTest {
     @Test
     public void deleteWithoutIdShowsTheUsage() {
         assertEquals(lines("Usage: delete <task ID>"), run("delete"));
+    }
+
+    @Test
+    public void theOldShowCommandDoesNotExistAnymore() {
+        assertEquals(lines("I don't know what the command \"show\" is."), run("show"));
+    }
+
+    @Test
+    public void viewByProjectKeepsShowingEmptyProjects() {
+        assertEquals(lines("secrets", ""), run("add project secrets", "view by project"));
+    }
+
+    @Test
+    public void viewByDateGroupsTasksByTheDayTheyWereCreated() {
+        assertEquals(lines(
+                "2026-12-04",
+                "    [ ] 1: Eat more donuts.",
+                "    [x] 2: Take a nap.",
+                ""), run(
+                "add project secrets",
+                "add task secrets Eat more donuts.",
+                "add task secrets Take a nap.",
+                "check 2",
+                "view by date"));
+    }
+
+    @Test
+    public void viewByDeadlineGroupsTasksByDeadlineAndPutsTasksWithoutDeadlineLast() {
+        assertEquals(lines(
+                "2026-12-05",
+                "    [ ] 2: Destroy all humans.",
+                "",
+                "2026-12-24",
+                "    [ ] 1: Eat more donuts.",
+                "    [ ] 4: Wrap gifts.",
+                "",
+                "No deadline",
+                "    [ ] 3: Take a nap.",
+                ""), run(
+                "add project secrets",
+                "add task secrets Eat more donuts.",
+                "add task secrets Destroy all humans.",
+                "add task secrets Take a nap.",
+                "add task secrets Wrap gifts.",
+                "deadline 1 2026-12-24",
+                "deadline 2 2026-12-05",
+                "deadline 4 2026-12-24",
+                "view by deadline"));
+    }
+
+    @Test
+    public void viewWithoutAValidCriterionShowsTheUsage() {
+        assertEquals(lines("Usage: view by <project|date|deadline>", "Usage: view by <project|date|deadline>"),
+                run("view", "view by color"));
     }
 }

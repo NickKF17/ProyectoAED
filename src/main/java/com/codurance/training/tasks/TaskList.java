@@ -1,5 +1,7 @@
 package com.codurance.training.tasks;
 
+import com.codurance.training.tasks.domain.ByCreationDate;
+import com.codurance.training.tasks.domain.ByDeadline;
 import com.codurance.training.tasks.domain.ByProject;
 import com.codurance.training.tasks.domain.Day;
 import com.codurance.training.tasks.domain.Description;
@@ -26,7 +28,7 @@ public final class TaskList {
     private static final String QUIT = "quit";
     private static final String ADD_TASK_USAGE = "Usage: add task <project name> [--id <task ID>] <task description>";
 
-    private final Projects projects = new Projects();
+    private final Projects projects;
     private final BufferedReader in;
     private final PrintWriter out;
     private final ReportPrinter printer;
@@ -45,6 +47,7 @@ public final class TaskList {
         this.in = in;
         this.out = out;
         this.clock = clock;
+        this.projects = new Projects(clock);
         this.printer = new ReportPrinter(out);
     }
 
@@ -73,8 +76,8 @@ public final class TaskList {
         String[] commandRest = commandLine.split(" ", 2);
         String command = commandRest[0];
         switch (command) {
-            case "show":
-                printer.print(projects.view(new ByProject()));
+            case "view":
+                view(commandRest);
                 break;
             case "add":
                 add(commandRest[1]);
@@ -153,6 +156,22 @@ public final class TaskList {
         }
     }
 
+    private void view(String[] commandRest) {
+        String criterion = "";
+        if (commandRest.length == 2) {
+            criterion = commandRest[1];
+        }
+        if (criterion.equals("by project")) {
+            printer.print(projects.view(new ByProject()));
+        } else if (criterion.equals("by date")) {
+            printer.print(projects.view(new ByCreationDate()));
+        } else if (criterion.equals("by deadline")) {
+            printer.print(projects.view(new ByDeadline()));
+        } else {
+            out.println("Usage: view by <project|date|deadline>");
+        }
+    }
+
     private void delete(String[] commandRest) {
         if (commandRest.length < 2) {
             out.println("Usage: delete <task ID>");
@@ -172,7 +191,9 @@ public final class TaskList {
 
     private void help() {
         out.println("Commands:");
-        out.println("  show");
+        out.println("  view by project");
+        out.println("  view by date");
+        out.println("  view by deadline");
         out.println("  add project <project name>");
         out.println("  add task <project name> <task description>");
         out.println("  add task <project name> --id <task ID> <task description>");
