@@ -6,6 +6,9 @@ import java.io.BufferedReader;
 import java.io.PrintWriter;
 import java.io.StringReader;
 import java.io.StringWriter;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneId;
 
 import static java.lang.System.lineSeparator;
 import static org.junit.Assert.assertEquals;
@@ -15,6 +18,8 @@ import static org.junit.Assert.assertEquals;
  * y comprobamos lo que se imprime por pantalla.
  */
 public final class ApplicationTest {
+    // Reloj parado en el 4 de diciembre de 2026 para que los tests no dependan del día real
+    private static final Clock CLOCK = Clock.fixed(Instant.parse("2026-12-04T10:00:00Z"), ZoneId.of("UTC"));
 
     /** Ejecuta los comandos (añade "quit" al final) y devuelve lo que se ha impreso. */
     private String run(String... commands) {
@@ -25,7 +30,7 @@ public final class ApplicationTest {
         input.append("quit").append(lineSeparator());
 
         StringWriter output = new StringWriter();
-        new TaskList(new BufferedReader(new StringReader(input.toString())), new PrintWriter(output)).run();
+        new TaskList(new BufferedReader(new StringReader(input.toString())), new PrintWriter(output), CLOCK).run();
 
         // Quitamos el "> " que se imprime al principio de línea antes de cada comando
         return output.toString().replaceAll("(?m)^(> )+", "");
@@ -49,6 +54,7 @@ public final class ApplicationTest {
                 "  check <task ID>",
                 "  uncheck <task ID>",
                 "  deadline <task ID> <date as yyyy-MM-dd>",
+                "  today",
                 ""), run("help"));
     }
 
@@ -130,5 +136,31 @@ public final class ApplicationTest {
     @Test
     public void deadlineWithMissingArgumentsShowsTheUsage() {
         assertEquals(lines("Usage: deadline <task ID> <date as yyyy-MM-dd>"), run("deadline 1"));
+    }
+
+    @Test
+    public void todayListsPendingTasksWhoseDeadlineIsToday() {
+        assertEquals(lines(
+                "2026-12-04",
+                "    [ ] 1: Eat more donuts.",
+                ""), run(
+                "add project secrets",
+                "add task secrets Eat more donuts.",
+                "add task secrets Destroy all humans.",
+                "add task secrets Take a nap.",
+                "add task secrets Done already.",
+                "deadline 1 2026-12-04",
+                "deadline 2 2026-12-05",
+                "deadline 4 2026-12-04",
+                "check 4",
+                "today"));
+    }
+
+    @Test
+    public void todayExplainsWhenThereAreNoTasks() {
+        assertEquals(lines("No tasks due today."), run(
+                "add project secrets",
+                "add task secrets Eat more donuts.",
+                "today"));
     }
 }

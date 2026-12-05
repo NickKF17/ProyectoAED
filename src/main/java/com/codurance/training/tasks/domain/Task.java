@@ -40,6 +40,14 @@ public final class Task {
         return Optional.empty();
     }
 
+    /** Devuelve esta tarea si está pendiente y su fecha límite es ese día; si no, vacío. */
+    public Optional<Task> pendingDueOn(Day day) {
+        if (status == Status.PENDING && deadline.equals(Optional.of(day))) {
+            return Optional.of(this);
+        }
+        return Optional.empty();
+    }
+
     public TaskRecord toRecord() {
         String deadlineText = "";
         if (deadline.isPresent()) {

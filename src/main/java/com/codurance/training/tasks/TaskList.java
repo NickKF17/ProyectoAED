@@ -4,14 +4,17 @@ import com.codurance.training.tasks.domain.ByProject;
 import com.codurance.training.tasks.domain.Day;
 import com.codurance.training.tasks.domain.Description;
 import com.codurance.training.tasks.domain.DomainException;
+import com.codurance.training.tasks.domain.DueToday;
 import com.codurance.training.tasks.domain.ProjectName;
 import com.codurance.training.tasks.domain.Projects;
+import com.codurance.training.tasks.domain.Report;
 import com.codurance.training.tasks.domain.TaskId;
 
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 
@@ -26,19 +29,21 @@ public final class TaskList {
     private final BufferedReader in;
     private final PrintWriter out;
     private final ReportPrinter printer;
+    private final Clock clock;
 
     public static void main(String[] args) throws Exception {
         new TaskList().run();
     }
 
     public TaskList() {
-        this(new BufferedReader(new InputStreamReader(System.in)), new PrintWriter(System.out));
+        this(new BufferedReader(new InputStreamReader(System.in)), new PrintWriter(System.out), Clock.systemDefaultZone());
     }
 
-    // Este constructor permite a los tests darle otra entrada y otra salida
-    public TaskList(BufferedReader in, PrintWriter out) {
+    // Este constructor permite a los tests darle otra entrada, otra salida y un reloj con fecha fija
+    public TaskList(BufferedReader in, PrintWriter out, Clock clock) {
         this.in = in;
         this.out = out;
+        this.clock = clock;
         this.printer = new ReportPrinter(out);
     }
 
@@ -82,6 +87,9 @@ public final class TaskList {
             case "deadline":
                 deadline(commandRest);
                 break;
+            case "today":
+                today();
+                break;
             case "help":
                 help();
                 break;
@@ -120,6 +128,15 @@ public final class TaskList {
         }
     }
 
+    private void today() {
+        Report report = projects.view(new DueToday(Day.today(clock)));
+        if (report.getSections().isEmpty()) {
+            out.println("No tasks due today.");
+        } else {
+            printer.print(report);
+        }
+    }
+
     private void help() {
         out.println("Commands:");
         out.println("  show");
@@ -128,6 +145,7 @@ public final class TaskList {
         out.println("  check <task ID>");
         out.println("  uncheck <task ID>");
         out.println("  deadline <task ID> <date as yyyy-MM-dd>");
+        out.println("  today");
         out.println();
     }
 
