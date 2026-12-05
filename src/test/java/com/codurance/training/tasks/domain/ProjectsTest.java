@@ -110,4 +110,20 @@ public final class ProjectsTest {
 
         assertEquals("2", taskAt(1).getId());
     }
+
+    @Test
+    public void deleteRemovesOnlyThatTask() {
+        projects.addTask(new ProjectName("work"), new Description("first"));
+        projects.addTask(new ProjectName("work"), new Description("second"));
+
+        projects.delete(new TaskId("1"));
+
+        assertEquals(1, projects.view(new ByProject()).getSections().get(0).getTasks().size());
+        assertEquals("2", taskAt(0).getId());
+    }
+
+    @Test(expected = TaskNotFoundException.class)
+    public void cannotDeleteAMissingTask() {
+        projects.delete(new TaskId("99"));
+    }
 }

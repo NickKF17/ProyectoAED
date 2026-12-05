@@ -88,6 +88,9 @@ public final class TaskList {
             case "deadline":
                 deadline(commandRest);
                 break;
+            case "delete":
+                delete(commandRest);
+                break;
             case "today":
                 today();
                 break;
@@ -150,6 +153,14 @@ public final class TaskList {
         }
     }
 
+    private void delete(String[] commandRest) {
+        if (commandRest.length < 2) {
+            out.println("Usage: delete <task ID>");
+            return;
+        }
+        projects.delete(new TaskId(commandRest[1]));
+    }
+
     private void today() {
         Report report = projects.view(new DueToday(Day.today(clock)));
         if (report.getSections().isEmpty()) {
@@ -169,6 +180,7 @@ public final class TaskList {
         out.println("  uncheck <task ID>");
         out.println("  deadline <task ID> <date as yyyy-MM-dd>");
         out.println("  today");
+        out.println("  delete <task ID>");
         out.println();
     }
 

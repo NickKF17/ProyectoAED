@@ -42,6 +42,17 @@ public final class Projects {
         findTask(id).assignDeadline(deadline);
     }
 
+    public void delete(TaskId id) {
+        for (Project project : projects.values()) {
+            Optional<Task> task = project.find(id);
+            if (task.isPresent()) {
+                project.remove(task.get());
+                return;
+            }
+        }
+        throw new TaskNotFoundException(id);
+    }
+
     // ---- Consultas ----
 
     public Report view(Grouping grouping) {

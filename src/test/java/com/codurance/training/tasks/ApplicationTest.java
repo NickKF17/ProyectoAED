@@ -56,6 +56,7 @@ public final class ApplicationTest {
                 "  uncheck <task ID>",
                 "  deadline <task ID> <date as yyyy-MM-dd>",
                 "  today",
+                "  delete <task ID>",
                 ""), run("help"));
     }
 
@@ -213,5 +214,46 @@ public final class ApplicationTest {
         assertEquals(lines("Usage: add task <project name> [--id <task ID>] <task description>"), run(
                 "add project secrets",
                 "add task secrets --id a1"));
+    }
+
+    @Test
+    public void deleteRemovesTheTask() {
+        assertEquals(lines(
+                "secrets",
+                "    [ ] 2: Destroy all humans.",
+                ""), run(
+                "add project secrets",
+                "add task secrets Eat more donuts.",
+                "add task secrets Destroy all humans.",
+                "delete 1",
+                "show"));
+    }
+
+    @Test
+    public void deleteWorksWithCustomIds() {
+        assertEquals(lines("secrets", ""), run(
+                "add project secrets",
+                "add task secrets --id donuts Eat more donuts.",
+                "delete donuts",
+                "show"));
+    }
+
+    @Test
+    public void deletedTasksCannotBeFoundAnymore() {
+        assertEquals(lines("Could not find a task with an ID of 1."), run(
+                "add project secrets",
+                "add task secrets Eat more donuts.",
+                "delete 1",
+                "check 1"));
+    }
+
+    @Test
+    public void deleteOfAMissingTaskShowsAnError() {
+        assertEquals(lines("Could not find a task with an ID of 99."), run("delete 99"));
+    }
+
+    @Test
+    public void deleteWithoutIdShowsTheUsage() {
+        assertEquals(lines("Usage: delete <task ID>"), run("delete"));
     }
 }

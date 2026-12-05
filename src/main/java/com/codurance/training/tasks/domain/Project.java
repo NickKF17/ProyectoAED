@@ -17,6 +17,10 @@ public final class Project {
         tasks.add(task);
     }
 
+    public void remove(Task task) {
+        tasks.remove(task);
+    }
+
     public Optional<Task> find(TaskId id) {
         for (Task task : tasks) {
             Optional<Task> found = task.withId(id);
