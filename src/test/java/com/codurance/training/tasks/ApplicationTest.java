@@ -48,6 +48,7 @@ public final class ApplicationTest {
                 "  add task <project name> <task description>",
                 "  check <task ID>",
                 "  uncheck <task ID>",
+                "  deadline <task ID> <date as yyyy-MM-dd>",
                 ""), run("help"));
     }
 
@@ -103,5 +104,31 @@ public final class ApplicationTest {
     @Test
     public void checkingAMissingTaskShowsAnError() {
         assertEquals(lines("Could not find a task with an ID of 99."), run("check 99"));
+    }
+
+    @Test
+    public void deadlineIsAssignedWithoutPrintingAnything() {
+        assertEquals("", run(
+                "add project secrets",
+                "add task secrets Eat more donuts.",
+                "deadline 1 2026-12-05"));
+    }
+
+    @Test
+    public void deadlineOfAMissingTaskShowsAnError() {
+        assertEquals(lines("Could not find a task with an ID of 99."), run("deadline 99 2026-12-05"));
+    }
+
+    @Test
+    public void deadlineWithAnInvalidDateShowsAnError() {
+        assertEquals(lines("\"tomorrow\" is not a valid date. Use the format yyyy-MM-dd."), run(
+                "add project secrets",
+                "add task secrets Eat more donuts.",
+                "deadline 1 tomorrow"));
+    }
+
+    @Test
+    public void deadlineWithMissingArgumentsShowsTheUsage() {
+        assertEquals(lines("Usage: deadline <task ID> <date as yyyy-MM-dd>"), run("deadline 1"));
     }
 }

@@ -1,5 +1,6 @@
 package com.codurance.training.tasks;
 
+import com.codurance.training.tasks.domain.Day;
 import com.codurance.training.tasks.domain.Description;
 import com.codurance.training.tasks.domain.DomainException;
 import com.codurance.training.tasks.domain.ProjectName;
@@ -10,6 +11,8 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 
 /**
  * Infraestructura: lee comandos de la consola, los convierte en objetos del dominio
@@ -75,6 +78,9 @@ public final class TaskList {
             case "uncheck":
                 projects.uncheck(new TaskId(commandRest[1]));
                 break;
+            case "deadline":
+                deadline(commandRest);
+                break;
             case "help":
                 help();
                 break;
@@ -95,6 +101,24 @@ public final class TaskList {
         }
     }
 
+    private void deadline(String[] commandRest) {
+        String[] idAndDate = new String[0];
+        if (commandRest.length == 2) {
+            idAndDate = commandRest[1].split(" ");
+        }
+        if (idAndDate.length != 2) {
+            out.println("Usage: deadline <task ID> <date as yyyy-MM-dd>");
+            return;
+        }
+        try {
+            Day day = new Day(LocalDate.parse(idAndDate[1]));
+            projects.assignDeadline(new TaskId(idAndDate[0]), day);
+        } catch (DateTimeParseException e) {
+            out.printf("\"%s\" is not a valid date. Use the format yyyy-MM-dd.", idAndDate[1]);
+            out.println();
+        }
+    }
+
     private void help() {
         out.println("Commands:");
         out.println("  show");
@@ -102,6 +126,7 @@ public final class TaskList {
         out.println("  add task <project name> <task description>");
         out.println("  check <task ID>");
         out.println("  uncheck <task ID>");
+        out.println("  deadline <task ID> <date as yyyy-MM-dd>");
         out.println();
     }
 

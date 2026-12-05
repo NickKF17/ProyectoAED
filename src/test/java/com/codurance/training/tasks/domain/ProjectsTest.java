@@ -3,6 +3,8 @@ package com.codurance.training.tasks.domain;
 import org.junit.Before;
 import org.junit.Test;
 
+import java.time.LocalDate;
+
 import static org.junit.Assert.assertEquals;
 
 public final class ProjectsTest {
@@ -65,5 +67,26 @@ public final class ProjectsTest {
 
         assertEquals("work", titleOfSection(0));
         assertEquals("home", titleOfSection(1));
+    }
+
+    @Test
+    public void tasksStartWithoutDeadline() {
+        projects.addTask(new ProjectName("work"), new Description("first"));
+
+        assertEquals("", taskAt(0).getDeadline());
+    }
+
+    @Test
+    public void aDeadlineCanBeAssignedToATask() {
+        projects.addTask(new ProjectName("work"), new Description("first"));
+
+        projects.assignDeadline(new TaskId("1"), new Day(LocalDate.of(2026, 12, 5)));
+
+        assertEquals("2026-12-05", taskAt(0).getDeadline());
+    }
+
+    @Test(expected = TaskNotFoundException.class)
+    public void cannotAssignADeadlineToAMissingTask() {
+        projects.assignDeadline(new TaskId("99"), new Day(LocalDate.of(2026, 12, 5)));
     }
 }

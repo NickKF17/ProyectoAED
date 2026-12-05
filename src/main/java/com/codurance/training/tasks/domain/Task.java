@@ -9,6 +9,7 @@ public final class Task {
     private final TaskId id;
     private final Description description;
     private Status status = Status.PENDING;
+    private Optional<Day> deadline = Optional.empty();
 
     public Task(TaskId id, Description description) {
         this.id = id;
@@ -25,6 +26,10 @@ public final class Task {
         status = Status.PENDING;
     }
 
+    public void assignDeadline(Day newDeadline) {
+        deadline = Optional.of(newDeadline);
+    }
+
     // ---- Consultas (no cambian nada) ----
 
     /** Devuelve esta misma tarea si tiene ese id; si no, devuelve vacío. */
@@ -36,6 +41,10 @@ public final class Task {
     }
 
     public TaskRecord toRecord() {
-        return new TaskRecord(id.toString(), description.toString(), status == Status.DONE);
+        String deadlineText = "";
+        if (deadline.isPresent()) {
+            deadlineText = deadline.get().toString();
+        }
+        return new TaskRecord(id.toString(), description.toString(), status == Status.DONE, deadlineText);
     }
 }

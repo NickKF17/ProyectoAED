@@ -33,6 +33,10 @@ public final class Projects {
         findTask(id).uncheck();
     }
 
+    public void assignDeadline(TaskId id, Day deadline) {
+        findTask(id).assignDeadline(deadline);
+    }
+
     // ---- Consultas ----
 
     public Report byProject() {
