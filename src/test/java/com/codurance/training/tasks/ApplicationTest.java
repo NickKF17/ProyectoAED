@@ -1,18 +1,107 @@
 package com.codurance.training.tasks;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.PipedInputStream;
-import java.io.PipedOutputStream;
-import java.io.PrintWriter;
-import org.junit.After;
-import org.junit.Before;
 import org.junit.Test;
 
-import static java.lang.System.lineSeparator;
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.is;
+import java.io.BufferedReader;
+import java.io.PrintWriter;
+import java.io.StringReader;
+import java.io.StringWriter;
 
+import static java.lang.System.lineSeparator;
+import static org.junit.Assert.assertEquals;
+
+/**
+ * Pruebas de sistema: escribimos comandos como lo haría el usuario
+ * y comprobamos lo que se imprime por pantalla.
+ */
 public final class ApplicationTest {
+
+    /** Ejecuta los comandos (añade "quit" al final) y devuelve lo que se ha impreso. */
+    private String run(String... commands) {
+        StringBuilder input = new StringBuilder();
+        for (String command : commands) {
+            input.append(command).append(lineSeparator());
+        }
+        input.append("quit").append(lineSeparator());
+
+        StringWriter output = new StringWriter();
+        new TaskList(new BufferedReader(new StringReader(input.toString())), new PrintWriter(output)).run();
+
+        // Quitamos el "> " que se imprime al principio de línea antes de cada comando
+        return output.toString().replaceAll("(?m)^(> )+", "");
+    }
+
+    private String lines(String... lines) {
+        StringBuilder text = new StringBuilder();
+        for (String line : lines) {
+            text.append(line).append(lineSeparator());
+        }
+        return text.toString();
+    }
+
+    @Test
+    public void helpShowsTheAvailableCommands() {
+        assertEquals(lines(
+                "Commands:",
+                "  show",
+                "  add project <project name>",
+                "  add task <project name> <task description>",
+                "  check <task ID>",
+                "  uncheck <task ID>",
+                ""), run("help"));
+    }
+
+    @Test
+    public void unknownCommandShowsAnError() {
+        assertEquals(lines("I don't know what the command \"foo\" is."), run("foo"));
+    }
+
+    @Test
+    public void showListsTasksGroupedByProject() {
+        assertEquals(lines(
+                "secrets",
+                "    [ ] 1: Eat more donuts.",
+                "    [ ] 2: Destroy all humans.",
+                "",
+                "training",
+                "    [ ] 3: Four Elements of Simple Design",
+                ""), run(
+                "add project secrets",
+                "add task secrets Eat more donuts.",
+                "add task secrets Destroy all humans.",
+                "add project training",
+                "add task training Four Elements of Simple Design",
+                "show"));
+    }
+
+    @Test
+    public void checkAndUncheckChangeTheStateOfATask() {
+        assertEquals(lines(
+                "secrets",
+                "    [x] 1: Eat more donuts.",
+                "    [ ] 2: Destroy all humans.",
+                "",
+                "secrets",
+                "    [ ] 1: Eat more donuts.",
+                "    [ ] 2: Destroy all humans.",
+                ""), run(
+                "add project secrets",
+                "add task secrets Eat more donuts.",
+                "add task secrets Destroy all humans.",
+                "check 1",
+                "show",
+                "uncheck 1",
+                "show"));
+    }
+
+    @Test
+    public void addingATaskToAMissingProjectShowsAnError() {
+        assertEquals(lines("Could not find a project with the name \"nope\"."),
+                run("add task nope Something"));
+    }
+
+    @Test
+    public void checkingAMissingTaskShowsAnError() {
+        assertEquals(lines("Could not find a task with an ID of 99."), run("check 99"));
+    }
 }

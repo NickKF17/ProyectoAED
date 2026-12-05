@@ -23,8 +23,13 @@ public final class TaskList {
     }
 
     public TaskList() {
-        this.in = new BufferedReader(new InputStreamReader(System.in));
-        this.out = new PrintWriter(System.out);
+        this(new BufferedReader(new InputStreamReader(System.in)), new PrintWriter(System.out));
+    }
+
+    // Este constructor permite a los tests darle otra entrada y otra salida
+    public TaskList(BufferedReader in, PrintWriter out) {
+        this.in = in;
+        this.out = out;
     }
 
     public void run() {
