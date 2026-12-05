@@ -1,8 +1,6 @@
 package com.codurance.training.tasks.domain;
 
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -39,12 +37,11 @@ public final class Projects {
 
     // ---- Consultas ----
 
-    public Report byProject() {
-        List<ReportSection> sections = new ArrayList<>();
+    public Report view(Grouping grouping) {
         for (Project project : projects.values()) {
-            sections.add(project.toSection());
+            project.showTo(grouping);
         }
-        return new Report(sections);
+        return grouping.report();
     }
 
     // ---- Métodos privados ----

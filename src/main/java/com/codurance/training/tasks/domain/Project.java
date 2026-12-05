@@ -27,11 +27,11 @@ public final class Project {
         return Optional.empty();
     }
 
-    public ReportSection toSection() {
-        List<TaskRecord> records = new ArrayList<>();
+    /** Le enseña al Grouping el proyecto y todas sus tareas. */
+    public void showTo(Grouping grouping) {
+        grouping.startProject(name);
         for (Task task : tasks) {
-            records.add(task.toRecord());
+            grouping.include(name, task);
         }
-        return new ReportSection(name.toString(), records);
     }
 }

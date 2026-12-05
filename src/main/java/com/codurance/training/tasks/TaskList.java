@@ -1,5 +1,6 @@
 package com.codurance.training.tasks;
 
+import com.codurance.training.tasks.domain.ByProject;
 import com.codurance.training.tasks.domain.Day;
 import com.codurance.training.tasks.domain.Description;
 import com.codurance.training.tasks.domain.DomainException;
@@ -67,7 +68,7 @@ public final class TaskList {
         String command = commandRest[0];
         switch (command) {
             case "show":
-                printer.print(projects.byProject());
+                printer.print(projects.view(new ByProject()));
                 break;
             case "add":
                 add(commandRest[1]);

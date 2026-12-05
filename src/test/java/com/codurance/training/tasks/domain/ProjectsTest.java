@@ -17,11 +17,11 @@ public final class ProjectsTest {
     }
 
     private String titleOfSection(int position) {
-        return projects.byProject().getSections().get(position).getTitle();
+        return projects.view(new ByProject()).getSections().get(position).getTitle();
     }
 
     private TaskRecord taskAt(int position) {
-        return projects.byProject().getSections().get(0).getTasks().get(position);
+        return projects.view(new ByProject()).getSections().get(0).getTasks().get(position);
     }
 
     @Test
