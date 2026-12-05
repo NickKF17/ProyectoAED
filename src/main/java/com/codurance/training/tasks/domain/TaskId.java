@@ -1,10 +1,16 @@
 package com.codurance.training.tasks.domain;
 
-/** Objeto de valor: identifica una tarea. Dos TaskId con el mismo texto son iguales. */
+/**
+ * Objeto de valor: identifica una tarea. Solo admite letras y números (sin espacios
+ * ni caracteres especiales). Dos TaskId con el mismo texto son iguales.
+ */
 public final class TaskId {
     private final String value;
 
     public TaskId(String value) {
+        if (!value.matches("[A-Za-z0-9]+")) {
+            throw new InvalidTaskIdException(value);
+        }
         this.value = value;
     }
 

@@ -24,6 +24,7 @@ import java.time.format.DateTimeParseException;
  */
 public final class TaskList {
     private static final String QUIT = "quit";
+    private static final String ADD_TASK_USAGE = "Usage: add task <project name> [--id <task ID>] <task description>";
 
     private final Projects projects = new Projects();
     private final BufferedReader in;
@@ -105,8 +106,29 @@ public final class TaskList {
         if (subcommand.equals("project")) {
             projects.addProject(new ProjectName(subcommandRest[1]));
         } else if (subcommand.equals("task")) {
-            String[] projectTask = subcommandRest[1].split(" ", 2);
-            projects.addTask(new ProjectName(projectTask[0]), new Description(projectTask[1]));
+            addTask(subcommandRest[1]);
+        }
+    }
+
+    // Formatos: "<project> <description>"  o  "<project> --id <ID> <description>"
+    private void addTask(String arguments) {
+        String[] projectAndRest = arguments.split(" ", 2);
+        if (projectAndRest.length < 2) {
+            out.println(ADD_TASK_USAGE);
+            return;
+        }
+        ProjectName project = new ProjectName(projectAndRest[0]);
+        String rest = projectAndRest[1];
+
+        if (rest.startsWith("--id ")) {
+            String[] idAndDescription = rest.substring("--id ".length()).split(" ", 2);
+            if (idAndDescription.length < 2) {
+                out.println(ADD_TASK_USAGE);
+                return;
+            }
+            projects.addTask(project, new TaskId(idAndDescription[0]), new Description(idAndDescription[1]));
+        } else {
+            projects.addTask(project, new Description(rest));
         }
     }
 
@@ -142,6 +164,7 @@ public final class TaskList {
         out.println("  show");
         out.println("  add project <project name>");
         out.println("  add task <project name> <task description>");
+        out.println("  add task <project name> --id <task ID> <task description>");
         out.println("  check <task ID>");
         out.println("  uncheck <task ID>");
         out.println("  deadline <task ID> <date as yyyy-MM-dd>");

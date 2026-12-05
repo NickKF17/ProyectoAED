@@ -89,4 +89,25 @@ public final class ProjectsTest {
     public void cannotAssignADeadlineToAMissingTask() {
         projects.assignDeadline(new TaskId("99"), new Day(LocalDate.of(2026, 12, 5)));
     }
+
+    @Test
+    public void aTaskCanBeAddedWithACustomId() {
+        projects.addTask(new ProjectName("work"), new TaskId("abc"), new Description("first"));
+
+        assertEquals("abc", taskAt(0).getId());
+    }
+
+    @Test(expected = DuplicateTaskIdException.class)
+    public void customIdsCannotBeRepeated() {
+        projects.addTask(new ProjectName("work"), new TaskId("abc"), new Description("first"));
+        projects.addTask(new ProjectName("work"), new TaskId("abc"), new Description("second"));
+    }
+
+    @Test
+    public void automaticIdsSkipCustomIdsAlreadyInUse() {
+        projects.addTask(new ProjectName("work"), new TaskId("1"), new Description("custom"));
+        projects.addTask(new ProjectName("work"), new Description("automatic"));
+
+        assertEquals("2", taskAt(1).getId());
+    }
 }

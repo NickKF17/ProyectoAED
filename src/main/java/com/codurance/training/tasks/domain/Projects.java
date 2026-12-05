@@ -15,12 +15,19 @@ public final class Projects {
         projects.put(name, new Project(name));
     }
 
+    /** Añade una tarea con el siguiente id numérico libre. */
     public void addTask(ProjectName projectName, Description description) {
-        Project project = projects.get(projectName);
-        if (project == null) {
-            throw new ProjectNotFoundException(projectName);
-        }
+        Project project = findProject(projectName);
         project.add(new Task(nextId(), description));
+    }
+
+    /** Añade una tarea con un id elegido por el usuario (no puede estar repetido). */
+    public void addTask(ProjectName projectName, TaskId id, Description description) {
+        Project project = findProject(projectName);
+        if (search(id).isPresent()) {
+            throw new DuplicateTaskIdException(id);
+        }
+        project.add(new Task(id, description));
     }
 
     public void check(TaskId id) {
@@ -46,18 +53,39 @@ public final class Projects {
 
     // ---- Métodos privados ----
 
+    private Project findProject(ProjectName name) {
+        Project project = projects.get(name);
+        if (project == null) {
+            throw new ProjectNotFoundException(name);
+        }
+        return project;
+    }
+
     private Task findTask(TaskId id) {
+        Optional<Task> task = search(id);
+        if (!task.isPresent()) {
+            throw new TaskNotFoundException(id);
+        }
+        return task.get();
+    }
+
+    private Optional<Task> search(TaskId id) {
         for (Project project : projects.values()) {
             Optional<Task> task = project.find(id);
             if (task.isPresent()) {
-                return task.get();
+                return task;
             }
         }
-        throw new TaskNotFoundException(id);
+        return Optional.empty();
     }
 
+    /** Siguiente id numérico, saltándose los que el usuario ya haya usado. */
     private TaskId nextId() {
-        lastId++;
-        return new TaskId(String.valueOf(lastId));
+        TaskId id;
+        do {
+            lastId++;
+            id = new TaskId(String.valueOf(lastId));
+        } while (search(id).isPresent());
+        return id;
     }
 }

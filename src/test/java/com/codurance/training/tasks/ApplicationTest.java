@@ -51,6 +51,7 @@ public final class ApplicationTest {
                 "  show",
                 "  add project <project name>",
                 "  add task <project name> <task description>",
+                "  add task <project name> --id <task ID> <task description>",
                 "  check <task ID>",
                 "  uncheck <task ID>",
                 "  deadline <task ID> <date as yyyy-MM-dd>",
@@ -162,5 +163,55 @@ public final class ApplicationTest {
                 "add project secrets",
                 "add task secrets Eat more donuts.",
                 "today"));
+    }
+
+    @Test
+    public void tasksCanHaveCustomIds() {
+        assertEquals(lines(
+                "secrets",
+                "    [x] donuts: Eat more donuts.",
+                "    [ ] 1: Destroy all humans.",
+                ""), run(
+                "add project secrets",
+                "add task secrets --id donuts Eat more donuts.",
+                "add task secrets Destroy all humans.",
+                "check donuts",
+                "show"));
+    }
+
+    @Test
+    public void customIdsCannotHaveSpecialCharacters() {
+        String error = "Invalid task ID \"my-id\". Use only letters and digits (no spaces or special characters).";
+        assertEquals(lines(error), run(
+                "add project secrets",
+                "add task secrets --id my-id Eat more donuts."));
+    }
+
+    @Test
+    public void customIdsCannotBeRepeated() {
+        assertEquals(lines("A task with the ID \"a1\" already exists."), run(
+                "add project secrets",
+                "add task secrets --id a1 First",
+                "add task secrets --id a1 Second"));
+    }
+
+    @Test
+    public void automaticIdsSkipTheOnesAlreadyUsed() {
+        assertEquals(lines(
+                "secrets",
+                "    [ ] 1: Custom one",
+                "    [ ] 2: Automatic",
+                ""), run(
+                "add project secrets",
+                "add task secrets --id 1 Custom one",
+                "add task secrets Automatic",
+                "show"));
+    }
+
+    @Test
+    public void addTaskWithMissingDescriptionShowsTheUsage() {
+        assertEquals(lines("Usage: add task <project name> [--id <task ID>] <task description>"), run(
+                "add project secrets",
+                "add task secrets --id a1"));
     }
 }
